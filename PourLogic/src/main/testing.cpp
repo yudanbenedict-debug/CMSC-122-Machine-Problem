@@ -1,29 +1,38 @@
 #include <iostream>
-#include "../logic/Tube.h"
-#include <stack>
+#include <string>
 #include <vector>
+#include "../logic/Board.h"
 
-int pop(std::vector<std::stack<int>> &test, int index);
 int main(){
-    //consider 4 stacks in an array
-    std::vector<std::stack<int>> board;
-    Tube a(3);
-    a.push('b');
-    a.push('b');
-    a.push('b');
-    a.pop();
-    std::cout << a.peek() << std::endl;
-    std::cout << a.topCount() << std::endl;
-    a.push('b');
-    std::cout << a.isSolved() << std::endl;
-}
-int pop(std::vector<std::stack<int>> &test, int index){
-    if(test.at(index).empty()){
-        return 0;
+    //4 tubes of height 4
+    Board board(4, 4);
+
+    std::vector<std::string> level = {"rrbb", "bbrr", "", ""};
+    if(!board.loadLevel(level)){
+        std::cout << "invalid level" << std::endl;
+        return 1;
     }
-    int temp = test.at(index).top();
-    test.at(index).pop();
-    return temp;
+    std::cout << "start:" << std::endl;
+    board.print();
+
+    std::cout << "\npour 0 -> 2 (valid, empty target):" << std::endl;
+    std::cout << "canPour: " << board.canPour(0, 2) << std::endl;
+    board.pour(0, 2);
+    board.print();
+
+    std::cout << "\npour 1 -> 2 (invalid, r onto b):" << std::endl;
+    std::cout << "canPour: " << board.canPour(1, 2) << std::endl;
+
+    std::cout << "\npour 1 -> 0 (valid, r onto r):" << std::endl;
+    board.pour(1, 0);
+    board.print();
+
+    std::cout << "\nbad layout (too many colors in a tube): "
+              << board.loadLevel({"rrrrr", "", "", ""}) << std::endl;
+    std::cout << "bad layout (wrong tube count): "
+              << board.loadLevel({"rrbb", "bbrr"}) << std::endl;
+
+    std::cout << "\nsolved? " << board.isSolved() << std::endl;
+    board.loadLevel({"rrrr", "bbbb", "", ""});
+    std::cout << "solved board solved? " << board.isSolved() << std::endl;
 }
-
-

@@ -42,6 +42,8 @@
 build/
 Build/
 build-*/
+bin/*
+!bin/.gitkeep
 
 # CMake generated files
 CMakeFiles/
