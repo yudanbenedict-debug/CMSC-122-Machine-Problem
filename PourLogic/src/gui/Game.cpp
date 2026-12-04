@@ -13,17 +13,19 @@ namespace{
     constexpr unsigned int WINDOW_WIDTH = 960;
     constexpr unsigned int WINDOW_HEIGHT = 640;
     constexpr float HUD_HEIGHT = 64.f;
-    constexpr float STATUS_Y = 572.f;            //top of the status bar
-    constexpr float PANEL_WIDTH = 230.f;         //solution panel
-    constexpr float LIFT_HEIGHT = 26.f;          //how far a selected tube rises
-    constexpr float SHAKE_TIME = 0.45f;          //seconds a tube shakes on an invalid move
-    constexpr float AUTOPLAY_DELAY = 0.6f;       //seconds between auto-play steps
-
-    //"→" and "✓" written as UTF-8 bytes so it works on every compiler
-    const std::string ARROW = "\xE2\x86\x92";
-    const std::string CHECK = "\xE2\x9C\x93";
+    //top of the status bar
+    constexpr float STATUS_Y = 572.f;
+    constexpr float PANEL_WIDTH = 230.f;
+    //solution panel
+    constexpr float LIFT_HEIGHT = 26.f;
+    //how far a selected tube rises
+    constexpr float SHAKE_TIME = 0.45f;
+    //seconds/duration a tube shakes on an invalid move
+    constexpr float AUTOPLAY_DELAY = 0.6f;
+    //seconds between auto-play steps
 
     sf::Color liquidColor(char color){
+        //easier to manage instead of having to repeatedly define it later on.
         switch(color){
             case 'r': return sf::Color(224, 75, 75);
             case 'g': return sf::Color(63, 174, 90);
@@ -46,18 +48,15 @@ namespace{
         return "Tube " + std::to_string(index + 1);
     }
 }
-
-//================= setup + main loop =================
-
+//creates the game window
 Game::Game()
-: window(sf::VideoMode({WINDOW_WIDTH, WINDOW_HEIGHT}), "Pour Logic",
-         sf::Style::Titlebar | sf::Style::Close),
+: window(sf::VideoMode({WINDOW_WIDTH, WINDOW_HEIGHT}), "Pour Logic", sf::Style::Titlebar | sf::Style::Close),
   ui(window),
   statusColor(Colors::INK)
 {
     window.setFramerateLimit(60);
 }
-
+//updates the ui every ticks
 void Game::run(){
     while(window.isOpen()){
         float dt = frameClock.restart().asSeconds();
@@ -70,7 +69,7 @@ void Game::run(){
         }
     }
 }
-
+//handles events 
 void Game::handleEvents(){
     std::optional<sf::Vector2f> click;
     while(const std::optional event = window.pollEvent()){
@@ -97,6 +96,7 @@ void Game::handleEvents(){
     ui.beginFrame(click, window.mapPixelToCoords(sf::Mouse::getPosition(window)));
 }
 
+//checks any changes within the screen / basically what ever is in the screen
 void Game::update(float dt){
     //slide each tube toward its target height (lifted if selected)
     for(int i = 0; i < (int)lift.size(); i++){
@@ -106,7 +106,8 @@ void Game::update(float dt){
     if(shakeTube != -1 && shakeClock.getElapsedTime().asSeconds() > SHAKE_TIME){
         shakeTube = -1;
     }
-    //auto-play: one solution step every AUTOPLAY_DELAY seconds
+
+    //auto play has a delay which was defined earlier in the namespace.
     if(autoPlay && overlay == Overlay::None && session.isShowingSolution()
        && autoClock.getElapsedTime().asSeconds() > AUTOPLAY_DELAY){
         playStepsUpTo(session.getNextStep());
@@ -117,18 +118,26 @@ void Game::update(float dt){
     }
 }
 
+//draws the panels / screens / frames and plays whatever data update has
 void Game::draw(){
     window.clear(Colors::BACKGROUND);
     switch(screen){
-        case Screen::MainMenu:    drawMainMenu();    break;
-        case Screen::LevelSelect: drawLevelSelect(); break;
-        case Screen::HowToPlay:   drawHowToPlay();   break;
-        case Screen::Playing:     drawPlaying();     break;
+        case Screen::MainMenu:
+            drawMainMenu();
+            break;
+        case Screen::LevelSelect:
+            drawLevelSelect();
+            break;
+        case Screen::HowToPlay:
+            drawHowToPlay();
+            break;
+        case Screen::Playing:
+            drawPlaying();
+            break;
     }
     window.display();
 }
 
-//================= actions =================
 
 void Game::setStatus(const std::string& text, sf::Color color){
     status = text;
@@ -151,6 +160,8 @@ void Game::resetView(){
     overlay = Overlay::None;
     screen = Screen::Playing;
 }
+
+// Gameplay
 
 void Game::startLevel(int index){
     session.startLevel(index);
@@ -181,7 +192,7 @@ void Game::clickTube(int index){
     autoPlay = false;
     const Board& board = session.getBoard();
 
-    //nothing selected yet: pick this tube up
+    //nothing selected yet pick this tube up
     if(selected == -1){
         if(board.getTube(index).isEmpty()){
             showInvalid("Invalid Move: cannot be chosen, Tube is Empty!", index);
@@ -192,14 +203,14 @@ void Game::clickTube(int index){
         return;
     }
 
-    //same tube again: cancel
+    //selecting same tube, cancels
     if(selected == index){
         selected = -1;
         setStatus("Selection cancelled | Click a tube to pick it up", Colors::INK);
         return;
     }
 
-    //second tube: try to pour (remember the colors first, the pour changes them)
+    //second tube, (pour to), if possible, won't shake, else it will.
     int from = selected;
     selected = -1;
     char color = board.getTube(from).peek();
@@ -209,22 +220,23 @@ void Game::clickTube(int index){
         case PourResult::Ok:
             afterPour(from, index, color);
             break;
+
         case PourResult::FullTarget:
             showInvalid("Invalid Move: " + tubeName(index) + " is Full!", index);
             break;
+
         case PourResult::WrongColor:
-            showInvalid("Invalid Move: cannot pour " + toLower(colorName(color))
-                        + " onto " + toLower(colorName(targetColor)) + "!", index);
+            showInvalid("Invalid Move: cannot pour " + toLower(colorName(color)) + " onto " + toLower(colorName(targetColor)) + "!", index);
             break;
+
         default:
             break;
     }
 }
 
-//status message + win popup after any successful pour (player or solver)
+//status message (the bar/rectangle under), and a win message appears after winnin.
 void Game::afterPour(int from, int to, char color){
-    setStatus("Poured from " + tubeName(from) + " " + ARROW + " " + tubeName(to)
-              + " | Color: " + colorName(color), Colors::OK_GREEN);
+    setStatus("Poured from " + tubeName(from) + " -> " + tubeName(to) + " | Color: " + colorName(color), Colors::OK_GREEN);
     if(session.isSolved()){
         overlay = Overlay::Solved;
         autoPlay = false;
@@ -233,18 +245,21 @@ void Game::afterPour(int from, int to, char color){
     }
 }
 
+//undo 
 void Game::undo(){
     selected = -1;
     autoPlay = false;
     Move undone;
     char color;
+
     if(!session.undo(undone, color)){
         setStatus("Nothing to undo.", Colors::INK);
         return;
     }
-    setStatus("Undid the move " + tubeName(undone.from) + " " + ARROW + " "
-              + tubeName(undone.to) + " | Color: " + colorName(color), Colors::INK);
+
+    setStatus("Undid the move " + tubeName(undone.from) + " -> " + tubeName(undone.to) + " | Color: " + colorName(color), Colors::INK);
 }
+
 
 void Game::toggleSolve(){
     if(session.isShowingSolution()){
@@ -258,14 +273,15 @@ void Game::toggleSolve(){
     setStatus("Solving from the current Board....", Colors::INK);
 }
 
+//uses solver
+
 void Game::runSolver(){
     solvePending = false;
     if(!session.findSolution()){
         setStatus("No solution from the current Board. Try Undo or Restart.", Colors::INVALID_RED);
         return;
     }
-    setStatus("Solution found! | " + std::to_string(session.getSolution().size()) + " Moves.",
-              Colors::OK_GREEN);
+    setStatus("Solution found! | " + std::to_string(session.getSolution().size()) + " Moves.", Colors::OK_GREEN);
 }
 
 //plays solution steps until `step` has been played (used by clicks and auto-play)
@@ -281,7 +297,7 @@ void Game::playStepsUpTo(int step){
     }
 }
 
-//================= screens =================
+//screens
 
 void Game::drawMainMenu(){
     float centerX = WINDOW_WIDTH / 2.f;
@@ -325,9 +341,9 @@ void Game::drawMainMenu(){
 
 void Game::drawLevelSelect(){
     float centerX = WINDOW_WIDTH / 2.f;
+
     ui.text("Select Level", Font::Bold, 40, {centerX, 110.f}, Colors::INK, Align::Center);
-    ui.text("Completed levels can be played again.", Font::Italic, 18, {centerX, 160.f},
-            Colors::GREY, Align::Center);
+    ui.text("Completed levels can be played again.", Font::Italic, 18, {centerX, 160.f}, Colors::GREY, Align::Center);
 
     int count = session.getLevelCount();
     const float width = 130.f;
@@ -404,12 +420,11 @@ void Game::drawHud(){
     ui.rect({{0.f, 0.f}, {(float)WINDOW_WIDTH, HUD_HEIGHT}}, Colors::HUD_BACKGROUND);
     ui.rect({{0.f, HUD_HEIGHT}, {(float)WINDOW_WIDTH, 2.f}}, Colors::INK);
 
-    ui.text("Level: " + std::to_string(session.getLevelIndex() + 1), Font::Regular, 20,
-            {28.f, HUD_HEIGHT / 2.f}, Colors::INK);
-    ui.text("Moves: " + std::to_string(session.getMoves()), Font::Regular, 20,
-            {150.f, HUD_HEIGHT / 2.f}, Colors::INK);
+    ui.text("Level: " + std::to_string(session.getLevelIndex() + 1), Font::Regular, 20, {28.f, HUD_HEIGHT / 2.f}, Colors::INK);
 
-    //buttons on the right, left to right: Undo, Restart, Solve, Menu
+    ui.text("Moves: " + std::to_string(session.getMoves()), Font::Regular, 20,{150.f, HUD_HEIGHT / 2.f}, Colors::INK);
+
+    //buttons
     const float height = 38.f;
     const float y = (HUD_HEIGHT - height) / 2.f;
     const float right = WINDOW_WIDTH - 24.f;
@@ -476,19 +491,21 @@ void Game::drawBoard(float regionLeft, float regionWidth){
         else if(complete){
             outline = Colors::COMPLETE_GREEN;
             thickness = 4.f;
+            
         }
         ui.roundedRect({{x, y}, {tubeWidth, tubeHeight}}, radius, Colors::WHITE, outline, thickness);
 
         //liquid layers, bottom to top
         const std::vector<char>& colors = tube.getColors();
         float layerBottom = y + tubeHeight - radius + dip;
+
         for(int k = 0; k < (int)colors.size(); k++){
             sf::FloatRect layer({x + padding, layerBottom - (k + 1) * layerHeight}, {layerWidth, layerHeight});
             ui.rect(layer, liquidColor(colors.at(k)), sf::Color(0, 0, 0, 60), -1.f);
+
         }
 
-        ui.text(std::to_string(i + 1), Font::Bold, 18, {x + radius, baseY + tubeHeight + 24.f},
-                Colors::GREY, Align::Center);
+        ui.text(std::to_string(i + 1), Font::Bold, 18, {x + radius, baseY + tubeHeight + 24.f}, Colors::GREY, Align::Center);
 
         //clickable area also covers the spot it was lifted from
         if(ui.clicked({{x, y}, {tubeWidth, tubeHeight + lift.at(i)}})){
@@ -505,8 +522,9 @@ void Game::drawStatusBar(){
     sf::FloatRect box({40.f, STATUS_Y}, {WINDOW_WIDTH - 80.f, 44.f});
     ui.rect(box, Colors::WHITE, Colors::GREY, 1.5f);
     std::string text = status.empty() ? "Click a tube to pick it up" : status;
-    ui.text(text, Font::Italic, 17, {box.position.x + 16.f, box.position.y + box.size.y / 2.f}, statusColor);
+    
 }
+
 
 void Game::drawSolutionPanel(){
     const std::vector<Move>& solution = session.getSolution();
@@ -524,7 +542,7 @@ void Game::drawSolutionPanel(){
     const float listTop = panel.position.y + 56.f;
     const float listBottom = panel.position.y + panel.size.y - 76.f;
     int maxRows = (int)((listBottom - listTop) / rowHeight);
-    int lastFirst = std::max(0, total + 1 - maxRows);   //+1 row for "Board is Solved."
+    int lastFirst = std::max(0, total + 1 - maxRows);
     int first = std::clamp(nextStep - 2, 0, lastFirst);
 
     int clickedStep = -1;
@@ -532,18 +550,21 @@ void Game::drawSolutionPanel(){
     for(int k = first; k < total && row < maxRows; k++, row++){
         sf::FloatRect rowBox({left + 10.f, listTop + row * rowHeight}, {panel.size.x - 20.f, rowHeight - 4.f});
         const Move& move = solution.at(k);
-        std::string label = std::to_string(k + 1) + ". Tube " + std::to_string(move.from + 1)
-                            + " " + ARROW + " " + std::to_string(move.to + 1);
+        std::string label = std::to_string(k + 1) + ". Tube " + std::to_string(move.from + 1) + " -> " + std::to_string(move.to + 1);
         bool done = k < nextStep;
         bool isNext = k == nextStep;
 
         if(isNext || (!done && ui.hovered(rowBox))){
-            ui.roundedRect(rowBox, 5.f, isNext ? Colors::NEXT_STEP_FILL : Colors::STEP_HOVER_FILL,
-                           sf::Color::Transparent, 0.f);
+            ui.roundedRect(rowBox, 5.f, isNext ? Colors::NEXT_STEP_FILL : Colors::STEP_HOVER_FILL, sf::Color::Transparent, 0.f);
         }
         sf::Vector2f textPos(rowBox.position.x + 10.f, rowBox.position.y + rowBox.size.y / 2.f);
         if(done){
-            ui.text(label + "  " + CHECK, Font::Regular, 17, textPos, Colors::GREY);
+            ui.text(label, Font::Regular, 17, textPos, Colors::GREY);
+            //small green square on the right = step done
+            float squareSize = 10.f;
+            float squareX = rowBox.position.x + rowBox.size.x - 20.f;
+            float squareY = rowBox.position.y + (rowBox.size.y - squareSize) / 2.f;
+            ui.rect({{squareX, squareY}, {squareSize, squareSize}}, Colors::COMPLETE_GREEN);
         }
         else{
             ui.text(label, isNext ? Font::Bold : Font::Regular, 17, textPos, Colors::INK);
@@ -601,11 +622,13 @@ void Game::drawSolvedPopup(){
     ui.dim();
     float centerX = WINDOW_WIDTH / 2.f;
     ui.roundedRect({{centerX - 290.f, 160.f}, {580.f, 280.f}}, 12.f, Colors::WHITE, Colors::OK_GREEN, 3.f);
+
     ui.text("Puzzle Solved!", Font::Bold, 38, {centerX, 215.f}, Colors::OK_GREEN, Align::Center);
-    ui.text("Your Moves: " + std::to_string(session.getMoves()), Font::Regular, 21,
-            {centerX - 130.f, 280.f}, Colors::INK, Align::Center);
-    ui.text("Optimal Moves: " + std::to_string(session.getOptimalMoves()), Font::Regular, 21,
-            {centerX + 130.f, 280.f}, Colors::INK, Align::Center);
+
+    ui.text("Your Moves: " + std::to_string(session.getMoves()), Font::Regular, 21, {centerX - 130.f, 280.f}, Colors::INK, Align::Center);
+
+    ui.text("Optimal Moves: " + std::to_string(session.getOptimalMoves()), Font::Regular, 21, {centerX + 130.f, 280.f}, Colors::INK, Align::Center);
+
     if(session.usedTheSolver()){
         ui.text("(the solver helped on this one)", Font::Italic, 16, {centerX, 318.f},
                 Colors::GREY, Align::Center);

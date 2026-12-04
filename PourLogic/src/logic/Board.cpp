@@ -70,7 +70,7 @@
         }
     }
 
-    //--- added for the solver and the GUI ---
+    //solver/gui getter helpers
     int Board::getNumberOfTubes() const{
         return numberOfTubes;
     }
@@ -80,13 +80,16 @@
     const Tube& Board::getTube(int index) const{
         return tubes.at(index);
     }
+
+    //realllllyy important!
     std::string Board::toKey() const{
         std::string key;
         for(int i = 0; i < numberOfTubes; i++){
             for(char color : tubes.at(i).getColors()){
                 key += color;
             }
-            key += '|';   //separator so "rr|bb" != "r|rbb"
+            key += '|';   
+            //separator so "rr|bb" != "r|rbb"
         }
         return key;
     }

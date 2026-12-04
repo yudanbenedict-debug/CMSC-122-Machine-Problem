@@ -4,7 +4,7 @@
 #include <stdexcept>
 
 namespace{
-    //fonts live in assets/fonts; try a few folders so it runs from the IDE or the build folder
+    //looks for the fonts in a few folders
     void openFont(sf::Font& font, const std::string& fileName){
         const std::string folders[] = {"assets/fonts/", "../assets/fonts/", "../../assets/fonts/"};
         for(const std::string& folder : folders){
@@ -65,7 +65,7 @@ void Ui::text(const std::string& str, Font font, unsigned int size, sf::Vector2f
     sf::Text label(chosen, sf::String::fromUtf8(str.begin(), str.end()), size);
     label.setFillColor(color);
     sf::FloatRect bounds = label.getLocalBounds();
-    //center on capital-letter height so every line sits the same way
+    //centers text vertically
     sf::Text reference(chosen, "H", size);
     sf::FloatRect capBounds = reference.getLocalBounds();
     float originX = bounds.position.x;
@@ -78,7 +78,7 @@ void Ui::text(const std::string& str, Font font, unsigned int size, sf::Vector2f
     window.draw(label);
 }
 
-//SFML has no rounded rectangle, so build one from 4 quarter circles
+//SFML has no rounded rectangle, so it's made from 4 quarter circles
 void Ui::roundedRect(sf::FloatRect box, float radius, sf::Color fill,
                      sf::Color outline, float thickness){
     const int pointsPerCorner = 10;
@@ -88,7 +88,7 @@ void Ui::roundedRect(sf::FloatRect box, float radius, sf::Color fill,
     float top = box.position.y;
     float right = left + box.size.x;
     float bottom = top + box.size.y;
-    //corner centers clockwise from top-right, with the angle each arc starts at
+    //corner centers and the angle each arc starts at
     const sf::Vector2f centers[4] = {
         {right - radius, top + radius},
         {right - radius, bottom - radius},

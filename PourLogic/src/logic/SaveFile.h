@@ -2,15 +2,17 @@
 #include <string>
 #include <vector>
 
-//everything that survives closing the game
+//what stays after closing the game
 struct SaveData{
-    int unlockedLevels = 1;              //how many levels can be picked in Select Level
-    bool hasGame = false;                //true = there's an unfinished game (shows "Continue")
-    int level = 0;                       //index of the unfinished level
+    //how many levels can be picked in Select Level
+    int unlockedLevels = 1;
+    //true = unfinished game saved (shows Continue)
+    bool hasGame = false;
+    int level = 0;
     int moves = 0;
-    std::vector<std::string> layout;     //latest board configuration
+    std::vector<std::string> layout;
 };
 
-//returns false if there's no save file yet (data is left as defaults)
+//false if there's no save file yet
 bool loadSave(SaveData& data);
 void writeSave(const SaveData& data);

@@ -1,0 +1,26 @@
+# Builds the Windows .exe on GitHub's Windows machines every time you push.
+# Download it from the repo's Actions tab -> latest run -> Artifacts -> PourLogic-windows.
+name: Build Windows exe
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # static runtime + static SFML, so the .exe runs on any Windows PC without installing anything
+      - name: Configure
+        run: cmake -S PourLogic -B build -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DSFML_USE_STATIC_STD_LIBS=ON
+
+      - name: Build
+        run: cmake --build build --config Release --target PourLogic
+
+      # the exe and the fonts it needs end up together in build/bin/Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PourLogic-windows
+          path: build/bin/Release

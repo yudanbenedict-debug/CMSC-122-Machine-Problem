@@ -7,8 +7,6 @@ GameSession::GameSession()
     loadSave(save);
 }
 
-//================= levels =================
-
 void GameSession::startLevel(int index){
     const Level& level = getLevels().at(index);
     levelIndex = index;
@@ -30,7 +28,7 @@ bool GameSession::hasSavedGame() const{
 }
 
 bool GameSession::continueSavedGame(){
-    //copy first: startLevel() saves, which would overwrite the saved board
+    //copy first since startLevel() overwrites the save
     SaveData saved = save;
     if(!saved.hasGame || saved.level < 0 || saved.level >= getLevelCount()){
         return false;
@@ -56,7 +54,6 @@ bool GameSession::hasNextLevel() const{
     return levelIndex + 1 < getLevelCount();
 }
 
-//================= board =================
 
 const Board& GameSession::getBoard() const{
     return board;
@@ -68,8 +65,8 @@ bool GameSession::isSolved() const{
     return board.isSolved();
 }
 
-//================= moves =================
 
+//currengt moves
 PourResult GameSession::checkPour(int from, int to) const{
     const Tube& source = board.getTube(from);
     const Tube& target = board.getTube(to);
@@ -94,11 +91,9 @@ PourResult GameSession::pour(int from, int to){
         return result;
     }
 
-    //keep the solution in sync: the move either IS the next step, or the solution is now wrong
+    //keep the solution in sync. the move either is the next step, or the solution is now wrong
     if(showingSolution){
-        bool isNextStep = nextStep < (int)solution.size()
-                          && solution.at(nextStep).from == from
-                          && solution.at(nextStep).to == to;
+        bool isNextStep = nextStep < (int)solution.size() && solution.at(nextStep).from == from && solution.at(nextStep).to == to;
         if(isNextStep){
             nextStep++;
         }
@@ -129,7 +124,7 @@ bool GameSession::undo(Move& undone, char& color){
     undone = last.move;
     color = last.color;
 
-    //undoing the last played solution step just moves the playback back one
+    //undoing the last solution step just moves back one step
     if(showingSolution){
         bool wasLastStep = nextStep > 0
                            && solution.at(nextStep - 1).from == undone.from
@@ -145,7 +140,7 @@ bool GameSession::undo(Move& undone, char& color){
     return true;
 }
 
-//================= solver =================
+//solver
 
 bool GameSession::findSolution(){
     std::vector<Move> found;
@@ -180,7 +175,8 @@ bool GameSession::playNextStep(){
         return false;
     }
     Move step = solution.at(nextStep);
-    return pour(step.from, step.to) == PourResult::Ok;   //pour() moves nextStep forward
+    //pour() moves nextStep forward
+    return pour(step.from, step.to) == PourResult::Ok;
 }
 
 bool GameSession::usedTheSolver() const{
@@ -190,9 +186,9 @@ int GameSession::getOptimalMoves() const{
     return optimalMoves;
 }
 
-//================= private =================
+//private
 
-//save the latest board after every action (the proposal says so)
+//saves after every action
 void GameSession::saveProgress(){
     save.hasGame = !board.isSolved();
     save.level = levelIndex;
@@ -202,7 +198,7 @@ void GameSession::saveProgress(){
 }
 
 void GameSession::onSolved(){
-    //optimal = BFS from the ORIGINAL level, not from the current board
+    //optimal = BFS from the level's start
     const Level& level = getLevels().at(levelIndex);
     Board start(level.capacity, (int)level.layout.size());
     start.loadLevel(level.layout);

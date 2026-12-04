@@ -2,7 +2,6 @@
 #include "ArrayQueue.h"
 #include "StateTable.h"
 #include <string>
-#include <sys/resource.h>
 #include <vector>
 #include <algorithm>
 
@@ -50,7 +49,7 @@ static void rebuildMoves(const StateTable& visited, std::string key, const std::
 
 //MAIN solver algorithm
 bool Solver::solve(const Board& start, std::vector<Move>& moves){
-    //clear evertyhing, start from the top.
+    //clear evertyhing, solves the current board. tho the "solve from current board" and etc will be handled in the game file (from current or start)
     moves.clear();
     if(start.isSolved()){
         return true;

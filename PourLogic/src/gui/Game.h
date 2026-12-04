@@ -5,8 +5,7 @@
 #include "Ui.h"
 #include "../logic/GameSession.h"
 
-//The window: screens, clicks, and animation.
-//The rules live in GameSession; drawing helpers live in Ui.
+//the game window: screens, clicks and animation. the rules are in GameSession
 class Game{
     public:
     Game();
@@ -16,29 +15,33 @@ class Game{
     enum class Screen{ MainMenu, LevelSelect, HowToPlay, Playing };
     enum class Overlay{ None, Paused, Solved };
 
-    //order matters: window must exist before ui (ui draws into it)
+    //window has to be made before ui
     sf::RenderWindow window;
     Ui ui;
     GameSession session;
     sf::Clock frameClock;
 
-    //--- which screen we're on ---
+    //screens
     Screen screen = Screen::MainMenu;
-    Screen howToPlayReturn = Screen::MainMenu;   //where "Back" goes from How to Play
+    //where Back goes from how to play
+    Screen howToPlayReturn = Screen::MainMenu;
     Overlay overlay = Overlay::None;
 
-    //--- view-only state (not part of the game rules) ---
-    int selected = -1;               //selected tube index, -1 = none
-    std::vector<float> lift;         //how high each tube is lifted (animated)
-    int shakeTube = -1;              //tube shaking red after an invalid move
+    //view only (not game rules)
+    //selected tube, -1 = none
+    int selected = -1;
+    //how high each tube is lifted (animated)
+    std::vector<float> lift;
+    int shakeTube = -1;
     sf::Clock shakeClock;
     std::string status;
     sf::Color statusColor;
-    bool solvePending = false;       //show "Solving..." for one frame, then solve
+    //shows "Solving..." for one frame before solving
+    bool solvePending = false;
     bool autoPlay = false;
     sf::Clock autoClock;
 
-    //--- actions ---
+    //actions
     void startLevel(int index);
     void continueGame();
     void restartLevel();
@@ -53,12 +56,12 @@ class Game{
     void setStatus(const std::string& text, sf::Color color);
     void showInvalid(const std::string& message, int tube);
 
-    //--- frame ---
+    //frame
     void handleEvents();
     void update(float dt);
     void draw();
 
-    //--- screens ---
+    //screens
     void drawMainMenu();
     void drawLevelSelect();
     void drawHowToPlay();

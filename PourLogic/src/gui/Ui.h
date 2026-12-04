@@ -20,8 +20,7 @@ namespace Colors{
     inline const sf::Color STEP_HOVER_FILL(255, 243, 205);
 }
 
-//Small drawing toolkit: text, rounded boxes, buttons, and "was this clicked?".
-//Knows nothing about the game itself.
+//drawing helpers (text, boxes, buttons, clicks). knows nothing about the game
 class Ui{
     public:
     enum class Font{ Regular, Bold, Italic };
@@ -29,26 +28,26 @@ class Ui{
 
     explicit Ui(sf::RenderWindow& window);
 
-    //call once per frame with this frame's mouse info
+    //call once per frame
     void beginFrame(std::optional<sf::Vector2f> click, sf::Vector2f mouse);
-    //while blocked (a popup is open), nothing reacts to the mouse
+    //true while a popup is open, so nothing reacts to the mouse
     void setBlocked(bool blocked);
 
-    //true if this frame's click landed in the box (the click is then used up)
+    //true if clicked this frame
     bool clicked(sf::FloatRect box);
     bool hovered(sf::FloatRect box) const;
-    //draws a button and returns true if it was clicked
+    //draws a button, true if clicked
     bool button(sf::FloatRect box, const std::string& label, bool active = false,
                 bool enabled = true, unsigned int size = 18);
 
-    //pos.y is the vertical middle of the text; pos.x is its left edge or its center
+    //pos.y = middle of the text
     void text(const std::string& str, Font font, unsigned int size, sf::Vector2f pos,
               sf::Color color, Align align = Align::Left);
     void roundedRect(sf::FloatRect box, float radius, sf::Color fill,
                      sf::Color outline, float thickness);
     void rect(sf::FloatRect box, sf::Color fill, sf::Color outline = sf::Color::Transparent,
               float thickness = 0.f);
-    //darkens the whole window (behind popups)
+    //darkens the screen behind popups
     void dim();
 
     private:

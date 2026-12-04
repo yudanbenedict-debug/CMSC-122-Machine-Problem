@@ -22,7 +22,7 @@ class Board{
     bool isSolved() const;
     void print() const;
 
-    //--- added for the solver and the GUI ---
+    //added for the solver and the GUI
     int getNumberOfTubes() const;
     int getCapacity() const;
     //read-only access so the GUI can draw a tube

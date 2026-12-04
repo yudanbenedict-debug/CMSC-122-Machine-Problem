@@ -4,21 +4,21 @@
 
 struct StateEntry{
     //the board
-    std::string key;         
+    std::string key;
      //the board it came from. in a sense, the parent node
-    std::string parentKey;  
+    std::string parentKey;
     //the pour
-    int from;                
+    int from;
     int to;
     //next entry in the same bucket
-    StateEntry* next;        
+    StateEntry* next;
 };
 
 class StateTable{
     private:
-    StateEntry** storage;    //each bucket is a linked list of entries
-    int capacity;            //number of buckets
-    int count = 0;           //number of entries
+    StateEntry** storage;
+    int capacity;
+    int count = 0;
 
     int hash(const std::string& key) const;
     void rehash();
