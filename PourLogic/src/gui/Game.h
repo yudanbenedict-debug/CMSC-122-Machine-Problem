@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <SFML/Audio.hpp>
 #include <string>
 #include <vector>
 #include "Ui.h"
@@ -41,7 +42,20 @@ class Game{
     bool autoPlay = false;
     sf::Clock autoClock;
 
+    //music and sound effects (based on DCurro's SFML answer on Stack Overflow)
+    sf::Music music;
+    sf::SoundBuffer selectBuffer;
+    sf::SoundBuffer pourBuffer;
+    sf::SoundBuffer invalidBuffer;
+    sf::SoundBuffer winBuffer;
+    //SFML 3: a sound needs its buffer when it's made, so the buffers come first
+    sf::Sound selectSound{selectBuffer};
+    sf::Sound pourSound{pourBuffer};
+    sf::Sound invalidSound{invalidBuffer};
+    sf::Sound winSound{winBuffer};
+
     //actions
+    void loadSounds();
     void startLevel(int index);
     void continueGame();
     void restartLevel();

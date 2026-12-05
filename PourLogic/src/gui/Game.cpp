@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <iostream>
 
 using Font = Ui::Font;
 using Align = Ui::Align;
@@ -55,9 +56,35 @@ Game::Game()
   statusColor(Colors::INK)
 {
     window.setFramerateLimit(60);
+    loadSounds();
+}
+
+//loads the music and sound effects (based on DCurro's SFML answer on Stack Overflow).
+//a missing file is skipped so the game still runs without it
+void Game::loadSounds(){
+    if(!music.openFromFile("assets/audio/music.ogg")){
+        std::cerr << "could not load music.ogg" << std::endl;
+    }
+    if(!selectBuffer.loadFromFile("assets/audio/select.wav")){
+        std::cerr << "could not load select.wav" << std::endl;
+    }
+    if(!pourBuffer.loadFromFile("assets/audio/pour.wav")){
+        std::cerr << "could not load pour.wav" << std::endl;
+    }
+    if(!invalidBuffer.loadFromFile("assets/audio/invalid.wav")){
+        std::cerr << "could not load invalid.wav" << std::endl;
+    }
+    if(!winBuffer.loadFromFile("assets/audio/win.wav")){
+        std::cerr << "could not load win.wav" << std::endl;
+    }
 }
 //updates the ui every ticks
 void Game::run(){
+    //background music, loops for the whole game
+    music.setLooping(true);
+    music.setVolume(40.f);
+    music.play();
+
     while(window.isOpen()){
         float dt = frameClock.restart().asSeconds();
         handleEvents();
@@ -146,6 +173,7 @@ void Game::setStatus(const std::string& text, sf::Color color){
 
 void Game::showInvalid(const std::string& message, int tube){
     setStatus(message, Colors::INVALID_RED);
+    invalidSound.play();
     shakeTube = tube;
     shakeClock.restart();
 }
@@ -199,6 +227,7 @@ void Game::clickTube(int index){
             return;
         }
         selected = index;
+        selectSound.play();
         setStatus(tubeName(index) + " currently selected | Click a Target Tube.", Colors::INK);
         return;
     }
@@ -237,7 +266,9 @@ void Game::clickTube(int index){
 //status message (the bar/rectangle under), and a win message appears after winnin.
 void Game::afterPour(int from, int to, char color){
     setStatus("Poured from " + tubeName(from) + " -> " + tubeName(to) + " | Color: " + colorName(color), Colors::OK_GREEN);
+    pourSound.play();
     if(session.isSolved()){
+        winSound.play();
         overlay = Overlay::Solved;
         autoPlay = false;
         selected = -1;

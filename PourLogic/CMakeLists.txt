@@ -15,7 +15,7 @@ endif()
 option(POURLOGIC_SYSTEM_SFML "Use an SFML 3 that's already installed" OFF)
 
 if(POURLOGIC_SYSTEM_SFML)
-    find_package(SFML 3 REQUIRED COMPONENTS Graphics)
+    find_package(SFML 3 REQUIRED COMPONENTS Graphics Audio)
 else()
     include(FetchContent)
     FetchContent_Declare(SFML
@@ -24,7 +24,8 @@ else()
         GIT_SHALLOW ON
         EXCLUDE_FROM_ALL
         SYSTEM)
-    set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+    set(SFML_BUILD_AUDIO ON CACHE BOOL "" FORCE)
+    set(SFML_USE_SYSTEM_DEPS OFF CACHE BOOL "" FORCE)
     set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
     set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(SFML)
@@ -43,7 +44,7 @@ target_include_directories(pourlogic_logic PUBLIC src/logic)
 
 # the game window
 add_executable(PourLogic src/main/main.cpp src/gui/Game.cpp src/gui/Ui.cpp)
-target_link_libraries(PourLogic PRIVATE pourlogic_logic SFML::Graphics)
+target_link_libraries(PourLogic PRIVATE pourlogic_logic SFML::Graphics SFML::Audio)
 
 # console tests
 add_executable(testing src/main/testing.cpp)
