@@ -661,8 +661,7 @@ void Game::drawSolvedPopup(){
     ui.text("Optimal Moves: " + std::to_string(session.getOptimalMoves()), Font::Regular, 21, {centerX + 130.f, 280.f}, Colors::INK, Align::Center);
 
     if(session.usedTheSolver()){
-        ui.text("(the solver helped on this one)", Font::Italic, 16, {centerX, 318.f},
-                Colors::GREY, Align::Center);
+        ui.text("(the solver helped on this one)", Font::Italic, 16, {centerX, 318.f}, Colors::GREY, Align::Center);
     }
 
     const float width = 150.f;
