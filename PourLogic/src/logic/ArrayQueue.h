@@ -66,15 +66,6 @@ class ArrayQueue{
         return true;
     }
 
-    //top
-    bool first(E& out) const{
-        if(isEmpty()){
-            return false;
-        }
-        out = elems[firstElem];
-        return true;
-    }
-
     bool isEmpty() const{
         return count == 0;
     }

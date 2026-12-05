@@ -69,3 +69,4 @@ vcpkg_installed/
 Testing/
 .cache/
 pourlogic_save.txt
+.DS_Store
