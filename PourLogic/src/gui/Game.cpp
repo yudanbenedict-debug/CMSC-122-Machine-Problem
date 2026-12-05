@@ -553,7 +553,7 @@ void Game::drawStatusBar(){
     sf::FloatRect box({40.f, STATUS_Y}, {WINDOW_WIDTH - 80.f, 44.f});
     ui.rect(box, Colors::WHITE, Colors::GREY, 1.5f);
     std::string text = status.empty() ? "Click a tube to pick it up" : status;
-    
+    ui.text(text, Font::Italic, 17, {box.position.x + 16.f, box.position.y + box.size.y / 2.f}, statusColor);
 }
 
 
